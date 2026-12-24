@@ -16,8 +16,8 @@ the one before it on songs it had never seen.
 
 ## Install
 
-1. Download `CHarter-1.0.0.zip` from the
-   [latest release](https://github.com/amijaysiegel1-cell/CHarter/releases/latest) and **extract all of it** to a folder you'll keep, for example `C:\CHarter`.
+1. Open the [latest release](https://github.com/amijaysiegel1-cell/CHarter/releases/latest), download
+   **Source code (zip)** under *Assets* (that's the whole app), and **extract all of it** to a folder you'll keep, for example `C:\CHarter`.
 2. Double-click **`setup.bat`** in that folder and answer its questions. It installs what's missing:
    - **Python 3.11**, if you don't have it (it asks first);
    - a private Python environment in `.venv`, with ffmpeg included, so nothing else on your PC changes;
