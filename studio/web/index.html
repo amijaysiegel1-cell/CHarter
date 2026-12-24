@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHarter Studio</title>
+<meta name="claude:search" content="A dark music-production-style Clone Hero chart studio: a song library you can sort like a music app, a note editor with a Clone Hero highway view and a DAW-style piano roll, a 3D preview with an autoplayer, an inspector for notes, song info, sections and chart checks, an export for Chorus Encore / Bridge, and a chat box where you type changes such as make the chorus easier. Install it as a desktop app to open, edit and save the charts on your PC and to chart new songs.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23353d43'/%3E%3Crect x='5' y='18' width='7' height='5' rx='1' fill='%2335d46f'/%3E%3Crect x='13' y='11' width='7' height='5' rx='1' fill='%23ff4f63'/%3E%3Crect x='21' y='15' width='7' height='5' rx='1' fill='%23ff9a3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body class="nosong">
+<div id="app">
+  <!-- ============================================================ top bar: menus, transport, LCDs, hint bar -->
+  <header id="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#2a3035"/><rect x="5" y="18" width="7" height="5" rx="1" fill="#35d46f"/><rect x="13" y="11" width="7" height="5" rx="1" fill="#ff4f63"/><rect x="21" y="15" width="7" height="5" rx="1" fill="#ff9a3c"/></svg>
+      <div class="brand-text" title="CHarter: Clone Hero + charter"><b><em>CH</em>ARTER</b><span>STUDIO</span></div>
+    </div>
+    <nav id="menubar">
+      <div class="menu"><button class="menu-btn">File</button>
+        <div class="menu-pop">
+          <button data-act="newChart">New chart from a song… <kbd>Ctrl+N</kbd></button>
+          <button data-act="save" class="needs-song">Save <kbd>Ctrl+S</kbd></button>
+          <button data-act="reveal" class="needs-song">Open song folder</button>
+          <hr>
+          <button data-act="publish" class="needs-song">Publish to Bridge (Chorus Encore)…</button>
+          <hr>
+          <button data-act="versions" class="needs-song">Older versions of this chart…</button>
+          <button data-act="trash" class="needs-song">Move this chart to the Recycle Bin…</button>
+          <hr>
+          <button data-act="covers">Find missing album covers</button>
+          <button data-act="settings">Settings…</button>
+        </div>
+      </div>
+      <div class="menu"><button class="menu-btn">Edit</button>
+        <div class="menu-pop">
+          <button data-act="undo" class="needs-song">Undo <kbd>Ctrl+Z</kbd></button>
+          <button data-act="redo" class="needs-song">Redo <kbd>Ctrl+Y</kbd></button>
+          <hr>
+          <button data-act="cut" class="needs-song">Cut <kbd>Ctrl+X</kbd></button>
+          <button data-act="copy" class="needs-song">Copy <kbd>Ctrl+C</kbd></button>
+          <button data-act="paste" class="needs-song">Paste at playhead <kbd>Ctrl+V</kbd></button>
+          <button data-act="selectAll" class="needs-song">Select all <kbd>Ctrl+A</kbd></button>
+          <button data-act="delete" class="needs-song">Delete <kbd>Del</kbd></button>
+          <hr>
+          <button data-act="quantize" class="needs-song">Quantize selection to snap <kbd>Q</kbd></button>
+          <button data-act="mirror" class="needs-song">Mirror lanes <kbd>M</kbd></button>
+          <button data-act="single" class="needs-song">Chords to single notes</button>
+          <button data-act="chord" class="needs-song">Single notes to chords</button>
+          <button data-act="hopo" class="needs-song">Toggle forced HOPO / strum <kbd>H</kbd></button>
+          <button data-act="tap" class="needs-song">Toggle tap notes <kbd>T</kbd></button>
+          <button data-act="starPower" class="needs-song">Toggle star power <kbd>P</kbd></button>
+        </div>
+      </div>
+      <div class="menu"><button class="menu-btn">View</button>
+        <div class="menu-pop">
+          <button data-act="viewHighway" class="needs-song">Highway <kbd>1st view</kbd></button>
+          <button data-act="viewRoll" class="needs-song">Piano roll <kbd>R</kbd></button>
+          <button data-act="view3d" class="needs-song">3D preview with autoplayer <kbd>V</kbd></button>
+          <hr>
+          <button data-act="zoomIn" class="needs-song">Zoom in <kbd>+</kbd></button>
+          <button data-act="zoomOut" class="needs-song">Zoom out <kbd>−</kbd></button>
+          <hr>
+          <button data-act="help">Keyboard shortcuts <kbd>?</kbd></button>
+        </div>
+      </div>
+      <div class="menu"><button class="menu-btn">Clone Hero</button>
+        <div class="menu-pop">
+          <button data-act="customColors">Notes &amp; button colors…</button>
+          <button data-act="customHighway">Design a highway…</button>
+          <button data-act="customSongHighways">Song highways from album covers…</button>
+          <button data-act="customBackground">Design a background…</button>
+          <button data-act="customIcon">CHarter song icon…</button>
+        </div>
+      </div>
+      <div class="menu"><button class="menu-btn">Tools</button>
+        <div class="menu-pop">
+          <button data-act="paneEdit" class="needs-song">Note tools</button>
+          <button data-act="paneSong" class="needs-song">Song info and timing</button>
+          <button data-act="paneSections" class="needs-song">Sections</button>
+          <button data-act="paneCheck" class="needs-song">Check the chart</button>
+          <hr>
+          <button data-act="addSection" class="needs-song">Add a section at the playhead</button>
+          <button data-act="prompt" class="needs-song">Edit with a prompt…</button>
+          <hr>
+          <button data-act="rechart" class="needs-song">Re-chart or remap the song… <kbd>Shift+R</kbd></button>
+          <hr>
+          <button data-act="updateCharts">Update auto charts to the newest models…</button>
+          <hr>
+          <button data-act="about">About CHarter and setup check…</button>
+        </div>
+      </div>
+    </nav>
+
+    <div id="transport" class="needs-song">
+      <button id="backBtn" class="tbtn" title="Back to the start (Home)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="playBtn" class="tbtn play" title="Play / pause (Space)">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="currentColor"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+      </button>
+      <button id="stopBtn" class="tbtn" title="Stop: pause and go back to where playback started"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button>
+      <div class="lcd time" title="Song time"><span id="timeNow">0:00.0</span><small>/ <span id="timeTotal">0:00</span></small></div>
+      <div class="lcd" title="Measure : beat at the playhead"><i>BAR</i><span id="lcdPos">1:1</span></div>
+      <div class="lcd" title="Tempo at the playhead"><i>BPM</i><span id="lcdBpm">---</span></div>
+      <div class="lcd small" title="Time signature at the playhead"><i>SIG</i><span id="lcdSig">4/4</span></div>
+    </div>
+    <div class="tgroup needs-song">
+      <label title="Note placement grid">SNAP <select id="snap"></select></label>
+      <label title="Playback speed">SPD <select id="speed"></select></label>
+      <label class="vol" title="Volume">VOL <input id="volume" type="range" min="0" max="1.2" step="0.01" value="0.85"></label>
+      <button id="clapBtn" class="toggle" title="Clap on every note (C)">Claps</button>
+      <button id="metroBtn" class="toggle" title="Metronome">Metro</button>
+    </div>
+    <div id="hintBar" class="lcd hint"><span id="hintText">Point at anything for a hint.</span></div>
+    <button id="saveBtn" class="btn primary needs-song" title="Save (Ctrl+S)">Saved</button>
+  </header>
+
+  <!-- ============================================================ browser (library) -->
+  <aside id="sidebar" class="panel">
+    <div class="ptitle"><span>BROWSER</span><button id="verChip" class="ver-chip" title="CHarter's version"></button><span class="sub" id="libCount"></span></div>
+    <div class="new-box">
+      <button id="newChart" class="btn primary wide" title="Pick song files and chart them (Ctrl+N)"><span class="plus">+</span> New chart</button>
+      <label class="follow-row" title="Which instrument new charts follow">
+        <span>Chart this part</span>
+        <select id="followSel"></select>
+      </label>
+      <label class="follow-row band-row" id="bandRow" title="Also chart drums, bass and keys with STRUM, the open-source charter inside OCTAVE. Adds a few minutes per song.">
+        <span>Also drums, bass &amp; keys</span>
+        <input type="checkbox" id="bandChk">
+      </label>
+    </div>
+    <div id="jobs"></div>
+
+    <div class="lib-head">
+      <div class="seg" id="scopeSeg">
+        <button data-scope="auto" class="on" title="Charts made by CHarter">Auto Charts</button>
+        <button data-scope="all" title="Every chart in your Clone Hero Songs folder">All songs</button>
+      </div>
+      <input id="search" type="search" placeholder="Search title, artist, album, genre" spellcheck="false">
+      <div class="lib-chips" id="groupChips" title="Group the library">
+        <button data-group="none" class="on">Songs</button>
+        <button data-group="artist">Artists</button>
+        <button data-group="album">Albums</button>
+        <button data-group="genre">Genres</button>
+      </div>
+      <div class="lib-tools">
+        <label class="sortsel" title="Sort the library">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h8M4 17h5M18 5v14m0 0-3-3m3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <select id="sortSel">
+            <option value="added">Recently added</option>
+            <option value="modified">Recently edited</option>
+            <option value="title">Title (A–Z)</option>
+            <option value="artist">Artist (A–Z)</option>
+            <option value="album">Album (A–Z)</option>
+            <option value="year">Year (newest)</option>
+            <option value="length">Length (longest)</option>
+          </select>
+        </label>
+        <button id="sortDir" class="mini-btn" title="Reverse the order">⇅</button>
+        <span class="grow"></span>
+        <button id="viewList" class="mini-btn on" title="List view"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button id="viewGrid" class="mini-btn" title="Grid view (album covers)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <div id="songList"></div>
+    <div class="side-foot">
+      <button id="coversBtn" class="btn ghost" title="Auto Charts without an album cover get one: from the song file, or looked up online by artist and title">Find covers</button>
+      <button id="settingsBtn" class="btn ghost" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-2.5.1-1-.1-1 2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a8 8 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6-.1 1 .1 1-2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a8 8 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Settings
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================================ main window -->
+  <main id="main">
+    <section id="empty">
+      <div class="hero">
+        <div class="hero-art">
+          <span style="--c:#35d46f;--d:0s"></span><span style="--c:#ff4f63;--d:.35s"></span><span style="--c:#ffd43b;--d:.7s"></span><span style="--c:#3aa6ff;--d:1.05s"></span><span style="--c:#ff9636;--d:1.4s"></span>
+        </div>
+        <h1>Turn any song into a Clone Hero chart</h1>
+        <p>Pick a song file and CHarter listens to it, finds the beat and the riffs, and writes a chart for every difficulty. Then fine-tune it here: on the highway or the piano roll, with the inspector's tools, or by typing what you want changed.</p>
+        <div class="hero-actions">
+          <button id="emptyNew" class="btn primary big"><span class="plus">+</span> New chart</button>
+          <span class="or">or drop songs anywhere in this window</span>
+        </div>
+        <div class="hero-tips">
+          <div><b>Open a chart</b><span>from the browser on the left; sort it by artist, album or date</span></div>
+          <div><b>Edit by hand</b><span>highway or piano roll: draw, select and erase tools, note properties</span></div>
+          <div><b>Publish</b><span>check the chart and export a .sng for Chorus Encore, where Bridge finds it</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="editor" hidden>
+      <header id="songHead" class="ptitle win">
+        <div id="songArt"></div>
+        <div class="titles">
+          <h1 id="songTitle"></h1>
+          <div id="songSub"></div>
+        </div>
+        <div id="instTabs" class="seg inst-seg" title="Which instrument you're looking at" hidden></div>
+        <div id="diffTabs"></div>
+        <div class="seg view-seg" id="viewSeg" title="How the notes are shown">
+          <button data-view="highway" class="on" title="Clone Hero highway: notes come down toward the strike line">Highway</button>
+          <button data-view="roll" title="Piano roll: time runs left to right, each fret is a row, blocks show sustains (R)">Piano roll</button>
+          <button id="view3dBtn" data-view="3d" title="Watch the chart played on a 3D highway with an autoplayer (V)">3D</button>
+        </div>
+        <div class="seg tool-seg" id="toolSeg" title="Mouse tool">
+          <button data-tool="draw" class="on" title="Draw (B): click to add notes, drag notes to move them, drag a block's end to set its sustain">
+            <svg viewBox="0 0 24 24"><path d="m4 20 4-1 11-11-3-3L5 16Zm10-13 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+          <button data-tool="select" title="Select (E): drag a box around notes">
+            <svg viewBox="0 0 24 24"><path d="M4 4h4M12 4h4M20 4v4M20 12v4M20 20h-4M12 20H8M4 20v-4M4 12V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <button data-tool="erase" title="Erase (D): click or sweep over notes to delete them">
+            <svg viewBox="0 0 24 24"><path d="m15 4 5 5-9 9H6l-2-2Zm-6 6 5 5M6 18h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+        </div>
+        <label class="zoom" title="Zoom (Ctrl+wheel)"><span id="zoomLabel">Zoom</span> <input id="zoom" type="range"></label>
+        <div class="head-actions">
+          <button id="rechartBtn" class="btn small rc-btn" title="Re-chart the song or remap its frets from the audio (Shift+R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Re-chart</button>
+          <button id="undoBtn" class="icon-btn" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="redoBtn" class="icon-btn" title="Redo (Ctrl+Y)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="folderBtn" class="icon-btn" title="Open the song's folder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+          <button id="helpBtn" class="icon-btn" title="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg></button>
+        </div>
+      </header>
+
+      <div id="work">
+        <div id="miniWrap" title="Whole song: click to jump"><canvas id="minimap"></canvas></div>
+        <div id="hwWrap">
+          <canvas id="highway" tabindex="0"></canvas>
+          <canvas id="preview3d" hidden></canvas>
+          <div id="pvBar" hidden>
+            <button id="pvFullBtn" class="pv-btn" title="Full screen (F)">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="pvFullText">Full screen</span> <kbd>F</kbd>
+            </button>
+            <button id="pvEditBtn" class="pv-btn" title="Back to the editor (V)">Edit notes <kbd>V</kbd></button>
+          </div>
+          <div id="audioLoading" hidden>Loading audio...</div>
+          <div id="help">
+            <h3>Mouse tools</h3>
+            <div><kbd>B</kbd> draw &nbsp; <kbd>E</kbd> select &nbsp; <kbd>D</kbd> erase &nbsp; <kbd>R</kbd> piano roll / highway &nbsp; <kbd>Shift+R</kbd> re-chart or remap</div>
+            <div><kbd>Click</kbd> add a note &nbsp; <kbd>Right-click</kbd> delete &nbsp; <kbd>Drag</kbd> move, or box-select on empty space</div>
+            <div>Piano roll: drag the end of a block to change its sustain (or <kbd>Alt</kbd>+drag a note)</div>
+            <div>Drag in the strip beside the notes to select a stretch of time; double-click there to add a section</div>
+            <h3>Notes</h3>
+            <div><kbd>1</kbd>-<kbd>5</kbd> toggle a note, <kbd>6</kbd>/<kbd>O</kbd> open note (at the mouse or playhead)</div>
+            <div><kbd>&uarr;</kbd><kbd>&darr;</kbd> move selection in time &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> move lanes &nbsp; <kbd>Q</kbd> quantize</div>
+            <div><kbd>[</kbd> <kbd>]</kbd> sustain shorter / longer &nbsp; <kbd>M</kbd> mirror &nbsp; <kbd>H</kbd> HOPO &nbsp; <kbd>T</kbd> tap &nbsp; <kbd>P</kbd> star power</div>
+            <div><kbd>Ctrl+C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> copy, cut, paste at the playhead &nbsp; <kbd>Ctrl+A</kbd> select all</div>
+            <h3>Playback</h3>
+            <div><kbd>Space</kbd> play/pause &nbsp; <kbd>Wheel</kbd> scroll &nbsp; <kbd>Ctrl+Wheel</kbd> zoom &nbsp; <kbd>PgUp</kbd>/<kbd>PgDn</kbd> measures</div>
+            <div><kbd>C</kbd> note claps &nbsp; <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> undo/redo &nbsp; <kbd>Ctrl+S</kbd> save</div>
+            <div><kbd>V</kbd> 3D preview with an autoplayer &nbsp; <kbd>F</kbd> full screen there</div>
+          </div>
+        </div>
+
+        <!-- ======================================================== inspector -->
+        <div id="side">
+          <div class="panel inspector">
+            <div class="tabs" id="sideTabs">
+              <button data-pane="edit" class="on" title="Tools for the selected notes and the whole difficulty">Notes</button>
+              <button data-pane="song" title="Song info (song.ini), audio offset, tempo and time signature">Song</button>
+              <button data-pane="sections" title="The song's sections">Sections</button>
+              <button data-pane="check" title="Check the chart and publish it">Check <span id="checkBadge" class="tbadge" hidden></span></button>
+            </div>
+
+            <div class="pane" data-pane="edit">
+              <div id="selCard">
+                <div id="selInfo"></div>
+                <div id="tools" class="tools disabled">
+                  <button id="tMirror" title="Mirror lanes (M)">Mirror</button>
+                  <button id="tSingle" title="Chords to single notes">Single</button>
+                  <button id="tChord" title="Make chords">Chord</button>
+                  <button id="tQuant" title="Move the selected notes onto the snap grid (Q)">Quantize</button>
+                  <button id="tHopo" title="Toggle forced HOPO / strum (H)">HOPO</button>
+                  <button id="tTap" title="Toggle tap notes (T)">Tap</button>
+                  <button id="tOpen" title="Make the selected notes open notes, or open notes green">Open</button>
+                  <button id="tSP" title="Toggle star power (P)">Star power</button>
+                  <button id="tDelete" class="danger" title="Delete (Del)">Delete</button>
+                </div>
+              </div>
+              <div class="group" id="propGroup">
+                <div class="gtitle">Note properties</div>
+                <div class="prow"><span>Position</span><b id="propPos">–</b></div>
+                <div class="prow"><span>Sustain</span>
+                  <span class="pfield"><button id="tSusMinus" class="mini-btn" title="Shorter sustain ([)">−</button>
+                    <input id="propSus" type="number" min="0" step="0.25" title="Sustain length in beats (0 = no sustain)"><small>beats</small>
+                    <button id="tSusPlus" class="mini-btn" title="Longer sustain (])">+</button></span></div>
+                <div class="prow"><span>Lanes</span><span class="lane-pick" id="laneMove" title="Move the selected notes to this lane"></span></div>
+              </div>
+              <div class="group">
+                <div class="gtitle">Select</div>
+                <div class="lane-pick" id="laneSelect" title="Select every note of a lane (in the selected time range, or the whole difficulty)"></div>
+                <div class="brow">
+                  <button class="sbtn" data-sel="chords" title="Keep only the chords of the selection (or select every chord)">Chords</button>
+                  <button class="sbtn" data-sel="singles" title="Keep only the single notes">Singles</button>
+                  <button class="sbtn" data-sel="sustains" title="Keep only the held notes">Sustains</button>
+                  <button class="sbtn" data-sel="section" title="Select the section at the playhead">Section</button>
+                </div>
+              </div>
+              <div class="group">
+                <div class="gtitle">Difficulty</div>
+                <div class="brow">
+                  <select id="copyDiffTo" title="Copy this difficulty's notes to another difficulty"></select>
+                  <button class="sbtn" id="copyDiffBtn">Copy notes</button>
+                  <button class="sbtn danger" id="clearDiffBtn" title="Delete every note of this difficulty">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="song" hidden>
+              <div class="group">
+                <div class="gtitle">Song info <small>(song.ini, saved with the chart)</small></div>
+                <div class="form" id="iniForm"></div>
+                <div class="btn-row">
+                  <button class="sbtn" id="iniFind" title="Look the song up by artist and title: fills in album, year and genre, and fixes a title and artist that are the wrong way round">Find song details</button>
+                  <button class="sbtn" id="iniSwap" title="Swap the title and the artist">Swap title and artist</button>
+                </div>
+              </div>
+              <div class="group">
+                <div class="gtitle">Timing</div>
+                <div class="prow"><span title="Moves every note against the audio">Audio offset</span>
+                  <span class="pfield"><button class="mini-btn" data-nudge="-10">−10</button><input id="iniDelay" type="number" step="1" title="song.ini delay in milliseconds"><small>ms</small><button class="mini-btn" data-nudge="10">+10</button></span></div>
+                <div class="prow"><span>Preview starts</span>
+                  <span class="pfield"><b id="previewAt">–</b><button class="sbtn" id="previewHere" title="Use the playhead as the song-select preview start">Use playhead</button></span></div>
+                <div class="prow"><span>Tempo here</span>
+                  <span class="pfield"><input id="bpmIn" type="number" min="20" max="400" step="0.001"><small>BPM</small><button class="sbtn" id="bpmSet" title="Set the tempo from the measure at the playhead on (until the next tempo change)">Set</button></span></div>
+                <div class="prow"><span>Time signature</span>
+                  <span class="pfield"><input id="tsNum" type="number" min="1" max="16" class="short">/<select id="tsDen"><option>2</option><option selected>4</option><option>8</option><option>16</option></select><button class="sbtn" id="tsSet" title="Set the time signature from the measure at the playhead on">Set</button></span></div>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="sections" hidden>
+              <div class="brow"><button class="sbtn" id="secAdd">+ Section at playhead</button><span class="grow"></span><small id="secCount"></small></div>
+              <div id="secList"></div>
+            </div>
+
+            <div class="pane" data-pane="check" hidden>
+              <div class="brow"><button class="sbtn" id="checkRun">Check again</button><button class="sbtn" id="fixGaps" title="Shorten sustains that end too close to the next note">Fix sustain gaps</button><span class="grow"></span><small id="checkSum"></small></div>
+              <div id="checkList"></div>
+              <button id="publishBtn" class="btn primary wide" title="Export a .sng for Chorus Encore, where Bridge finds charts">Publish to Bridge…</button>
+            </div>
+          </div>
+
+          <div class="panel" id="promptCard">
+            <div class="ptitle">
+              <div class="ph-title">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" fill="currentColor"/></svg>
+                EDIT WITH A PROMPT
+              </div>
+              <button id="aiBadge" class="ai-badge">Built-in</button>
+            </div>
+            <div id="chat"></div>
+            <div id="chips"></div>
+            <form id="promptForm">
+              <textarea id="promptText" rows="2" placeholder="Tell me what to change, e.g. make the chorus easier" spellcheck="true"></textarea>
+              <button id="promptGo" class="send" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2.5-6.5Z" fill="currentColor"/></svg></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================================================ dialogs -->
+<div id="settingsModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>Settings</h2>
+    <div class="field" id="optFields">
+      <div class="field-head"><b>New charts</b></div>
+      <label class="sub">Notes <select id="optDensity"><option value="lighter">Lighter: only the clearest notes</option><option value="normal">Normal: closest to human charts</option><option value="busier">Busier: more notes</option></select></label>
+      <label class="sub">Chart with <select id="optDevice"><option value="auto">Graphics card if possible</option><option value="cpu">Processor only (slower)</option></select></label>
+      <label class="sub chk-line"><input type="checkbox" id="optVideos"> Make a background video from the album cover (about 30 MB a song)</label>
+      <label class="sub chk-line"><input type="checkbox" id="optHighways"> Make a song highway from the album cover</label>
+      <label class="sub chk-line"><input type="checkbox" id="optOnline"> Look up covers, song details and new CHarter versions online</label>
+      <label class="sub">Keep split songs, for faster re-charting <select id="optCache"><option value="0">No</option><option value="2">Up to 2 GB</option><option value="5">Up to 5 GB</option><option value="10">Up to 10 GB</option><option value="20">Up to 20 GB</option></select></label>
+      <p class="folder-line"><span id="cacheSize"></span> <button class="sbtn" id="cacheClear">Clear now</button></p>
+    </div>
+    <div class="field">
+      <div class="field-head"><b>Claude for prompt edits</b><span id="keyState"></span></div>
+      <p id="planNote" hidden>In this app Claude reads your prompts on your own Claude account, so there is no API key to set up. Each prompt sends Claude a short summary of the chart (title, sections, note counts) and counts toward your Claude usage. If Claude isn't available, the built-in reader handles common requests.</p>
+      <div id="keyFields">
+      <p>Optional. With your own Anthropic API key, Claude reads your prompts, so any wording and several edits at once work. Without a key, the built-in reader handles common requests. Each prompt sent to Claude includes a short summary of the chart (title, sections, note counts) and is billed to your Anthropic account. The key is stored only on this PC, in settings.json in CHarter's folder.</p>
+      <input id="apiKey" type="password" placeholder="Paste your API key (sk-ant-...)" autocomplete="off" spellcheck="false">
+      <label class="sub">Model <input id="aiModel" type="text" placeholder="claude-opus-5-5" spellcheck="false"></label>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-head"><b>Folders</b></div>
+      <p class="folder-line">New charts go to <code id="autoDirPath">…</code></p>
+      <p class="folder-line">CHarter found your Clone Hero songs from Clone Hero's own settings (its first song folder, or Documents\Clone Hero\Songs). Change the folder in Clone Hero and restart CHarter Studio to follow it.</p>
+    </div>
+    <div class="modal-actions">
+      <button id="removeKey" class="btn ghost danger-text">Remove key</button>
+      <span class="grow"></span>
+      <button id="closeSettings" class="btn ghost">Cancel</button>
+      <button id="saveSettings" class="btn primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="publishModal" class="modal" hidden>
+  <div class="modal-card wide">
+    <h2>Publish to Bridge</h2>
+    <p class="pub-intro">Bridge finds charts on <b>Chorus Encore</b>. Chorus Encore has no upload button: charters share their charts in a public Google Drive folder and apply in the Chorus Encore Discord, where reviewers check the song info and each chart before it goes live. This packs the song into one <b>.sng</b> file, ready to share.</p>
+    <div class="pub-grid">
+      <div>
+        <div class="gtitle">Checklist</div>
+        <div id="pubChecks"></div>
+      </div>
+      <div>
+        <div class="gtitle">Package</div>
+        <label class="pfield-l">Charter credit <input id="pubCharter" type="text" spellcheck="false"></label>
+        <p class="pub-note" id="pubAutoNote">This chart was made by CHarter. Chorus Encore asks charters to submit their own work and to credit it honestly, so keep "CHarter (auto)" in the credit (for example "YourName &amp; CHarter (auto)"), and expect reviewers to look closely at auto-made charts. Edit it by hand until you'd stand behind it.</p>
+        <label class="check-l"><input id="pubVideo" type="checkbox"> Include the background video <small id="pubVideoSize"></small></label>
+        <label class="pfield-l">Save to <input id="pubDest" type="text" spellcheck="false"></label>
+        <label class="check-l"><input id="pubRemember" type="checkbox" checked> Remember this folder (point it at your Google Drive folder if you use Google Drive for desktop)</label>
+        <div id="pubFiles" class="pub-files"></div>
+        <div id="pubResult" class="pub-result" hidden></div>
+      </div>
+    </div>
+    <div class="gtitle">Then</div>
+    <ol class="pub-steps">
+      <li>Upload the .sng to a Google Drive folder shared as <i>Anyone with the link</i>. <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open Google Drive</a></li>
+      <li>Join the Chorus Encore Discord and run <code>/apply</code> with the folder link. New charters need a few charts to apply. <a href="https://discord.gg/cqaUXGm" target="_blank" rel="noopener">Open the Discord invite</a></li>
+      <li>Once it's approved, search for the song in Bridge to download it like any other chart.</li>
+    </ol>
+    <div class="modal-actions">
+      <button id="pubReveal" class="btn ghost" hidden>Show in folder</button>
+      <span class="grow"></span>
+      <button id="pubClose" class="btn ghost">Close</button>
+      <button id="pubGo" class="btn primary">Export .sng</button>
+    </div>
+  </div>
+</div>
+
+<div id="rechartModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>Re-chart or remap</h2>
+    <div class="seg rc-mode" id="rcMode">
+      <button data-mode="remap" class="on">Remap frets</button>
+      <button data-mode="rechart">Re-chart notes</button>
+      <button data-mode="groove">Fill repetitive parts</button>
+      <button data-mode="band" id="rcBandBtn">Add drums, bass &amp; keys</button>
+    </div>
+    <p id="rcModeText" class="ask-text rc-text"></p>
+    <div class="rc-grid">
+      <label class="pfield-l">Where
+        <select id="rcScope"><option value="song">The whole song</option><option value="sel">Only the selected notes</option></select>
+      </label>
+      <label class="pfield-l" id="rcFollowL">Follow
+        <select id="rcFollow"></select>
+      </label>
+    </div>
+    <p class="ask-text rc-note" id="rcNote">Every difficulty is redone. The first time in a song, CHarter listens to it (about a minute). Undo brings the old chart back.</p>
+    <div id="rcStatus" class="pub-result" hidden></div>
+    <div class="modal-actions">
+      <span class="grow"></span>
+      <button id="rcCancel" class="btn ghost">Cancel</button>
+      <button id="rcGo" class="btn primary">Remap</button>
+    </div>
+  </div>
+</div>
+
+<div id="liveModal" class="modal" hidden>
+  <div class="modal-card live-card">
+    <h2><span id="liveTitle">Charting</span></h2>
+    <div class="live-body">
+      <ol id="liveSteps" class="live-steps"></ol>
+      <div class="live-main"><canvas id="liveCanvas"></canvas></div>
+    </div>
+    <div id="liveStats" class="live-stats"></div>
+    <div class="modal-actions">
+      <button id="liveNext" class="btn ghost" hidden>Watch the next song</button>
+      <span class="grow"></span>
+      <button id="liveHide" class="btn ghost" title="Charting carries on; watch it again from the job in the browser (Esc)">Keep editing</button>
+      <button id="liveOpen" class="btn primary" hidden>Open the chart</button>
+    </div>
+  </div>
+</div>
+
+<div id="updateModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>Update auto charts</h2>
+    <div class="seg rc-mode" id="upMode">
+      <button data-mode="lower" class="on">Hard, Medium &amp; Easy only</button>
+      <button data-mode="rechart">Re-chart the guitar part</button>
+    </div>
+    <p id="upModeText" class="ask-text rc-text"></p>
+    <label class="pfield-l" id="upFollowL" hidden>Follow
+      <select id="upFollow">
+        <option value="same">The part each chart followed (automatic if unknown)</option>
+        <option value="auto">Automatic (best part)</option>
+        <option value="guitar">Guitar</option>
+        <option value="piano">Keys / piano</option>
+        <option value="other">Synths</option>
+        <option value="bass">Bass</option>
+        <option value="vocals">Vocals</option>
+        <option value="beat">The beat (808s + drums)</option>
+      </select>
+    </label>
+    <div class="up-head"><span>Charts made by CHarter</span><span class="grow"></span>
+      <button class="btn small ghost" id="upAll">All</button><button class="btn small ghost" id="upNone">None</button></div>
+    <div id="upList" class="up-list"></div>
+    <p class="ask-text" id="upTime"></p>
+    <div class="modal-actions">
+      <span class="grow"></span>
+      <button id="upCancel" class="btn ghost">Cancel</button>
+      <button id="upGo" class="btn primary">Update</button>
+    </div>
+  </div>
+</div>
+
+<div id="customModal" class="modal" hidden>
+  <div class="modal-card cust-card"></div>
+</div>
+
+<div id="aboutModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>CHarter</h2>
+    <p class="ask-text" id="aboutVer"></p>
+    <div class="field-head"><b>Setup check</b></div>
+    <div id="aboutChecks"></div>
+    <div class="modal-actions">
+      <span class="grow"></span>
+      <button id="aboutClose" class="btn ghost">Close</button>
+      <button id="aboutRestart" class="btn primary" hidden>Restart to update</button>
+    </div>
+  </div>
+</div>
+
+<div id="versionsModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>Older versions</h2>
+    <p class="ask-text">CHarter keeps the last 30 versions of a chart. Bring one back, look at it, then save to keep it. Ctrl+Z goes back to the current one.</p>
+    <div id="verList"></div>
+    <div class="modal-actions"><span class="grow"></span><button id="verClose" class="btn ghost">Close</button></div>
+  </div>
+</div>
+
+<div id="askModal" class="modal" hidden>
+  <form class="modal-card" id="askForm">
+    <h2 id="askTitle"></h2>
+    <p id="askText" class="ask-text"></p>
+    <input id="askInput" type="text" spellcheck="false" autocomplete="off">
+    <div class="modal-actions">
+      <span class="grow"></span>
+      <button type="button" id="askCancel" class="btn ghost">Cancel</button>
+      <button type="submit" id="askOk" class="btn primary">OK</button>
+    </div>
+  </form>
+</div>
+
+<div id="boot" hidden>
+  <div class="hero boot-card">
+    <div class="hero-art">
+      <span style="--c:#35d46f;--d:0s"></span><span style="--c:#ff4f63;--d:.35s"></span><span style="--c:#ffd43b;--d:.7s"></span><span style="--c:#3aa6ff;--d:1.05s"></span><span style="--c:#ff9636;--d:1.4s"></span>
+    </div>
+    <h1 id="bootTitle">CHarter Studio</h1>
+    <p id="bootText">Starting...</p>
+    <div class="boot-path" id="bootPath" hidden>
+      <input id="bootDir" type="text" spellcheck="false" placeholder="C:\Users\you\QuickCharter">
+    </div>
+    <div class="hero-actions">
+      <button id="bootGo" class="btn primary big" hidden></button>
+    </div>
+    <p class="boot-small" id="bootSmall"></p>
+  </div>
+</div>
+
+<div id="dropOverlay"><div>Drop songs to chart them</div></div>
+<div id="toast"></div>
+<script type="module" src="static/app.js"></script>
+</body>
+</html>

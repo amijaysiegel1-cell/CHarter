@@ -1,0 +1,7 @@
+# Windows batch files must keep CRLF line endings
+*.bat text eol=crlf
+*.py text eol=lf
+*.js text eol=lf
+*.pkl binary
+*.pt binary
+*.ico binary

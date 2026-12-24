@@ -1,0 +1,30 @@
+# Your own settings (may hold an API key) and logs
+settings.json
+*.log
+launcher.log
+studio.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data, caches and backups: songs, stems, training sets
+training/
+cache/
+backups/
+replaced charts/
+imports/
+downloads/
+.studio_window/
+.qc_backups/
+
+# Older model versions and candidates (the installed ones in qc/ are kept)
+qc/*_20??-??-??*.pkl
+qc/*_20??-??-??*.pt
+*.candidate.*
+
+# Local tools
+.claude/
+monitor/watch.json
+OVERNIGHT_REPORT.md
